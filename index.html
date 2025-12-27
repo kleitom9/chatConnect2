@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectChat - Bate-papo Privado & Conexões</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>">
+    <meta name="description" content="Conecte-se com pessoas através de bate-papos privados baseados em interesses comuns. Cadastre-se gratuitamente!">
+    <meta name="keywords" content="bate-papo, chat, conexões, amigos, interesses, privado">
+    <meta property="og:title" content="ConnectChat - Bate-papo Privado">
+    <meta property="og:description" content="Conecte-se com pessoas que compartilham seus interesses">
+    <meta property="og:type" content="website">
+    <style>
+        /* Reset e Variáveis */
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --gray: #6B7280;
+            --gray-light: #E5E7EB;
+            --danger: #EF4444;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --online: #10B981;
+            --offline: #9CA3AF;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        /* Container Principal */
+        .app-container {
+            width: 100%;
+            max-width: 1400px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Tela de Boas-Vindas */
+        .welcome-screen {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            height: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .welcome-left {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-left::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            top: -100px;
+            right: -100px;
+        }
+        
+        .welcome-left::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            bottom: -50px;
+            left: -50px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .logo-text h1 {
+            font-size: 32px;
+            font-weight: 800;
+        }
+        
+        .logo-text p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .welcome-left h2 {
+            font-size: 40px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .welcome-left p {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .features {
+            list-style: none;
+            margin-top: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .features li {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 16px;
+        }
+        
+        .features i {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Formulários de Autenticação */
+        .auth-forms {
+            flex: 1;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+        }
+        
+        .form-container {
+            display: none;
+            max-width: 400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .form-container.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .form-container h2 {
+            font-size: 32px;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .form-container p {
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+            background: white;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .password-strength {
+            height: 4px;
+            background: var(--gray-light);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: var(--transition);
+            border-radius: 2px;
+        }
+        
+        .interests-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .interest-checkbox {
+            display: none;
+        }
+        
+        .interest-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            background: var(--light);
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+        
+        .interest-label:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .interest-checkbox:checked + .interest-label {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .interest-label i {
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        }
+        
+        .btn-google {
+            background: white;
+            color: var(--dark);
+            border: 2px solid var(--gray-light);
+            flex: 1;
+        }
+        
+        .btn-google:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .form-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Tela Principal do Chat */
+        .chat-screen {
+            display: none;
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            height: 100%;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--primary);
+        }
+        
+        .user-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .user-info p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .notification-badge {
+            background: var(--danger);
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        /* Layout Principal do Chat */
+        .chat-layout {
+            display: flex;
+            flex: 1;
+            height: calc(100% - 90px);
+        }
+        
+        /* Sidebar de Usuários */
+        .users-sidebar {
+            width: 350px;
+            border-right: 1px solid var(--gray-light);
+            display: flex;
+            flex-direction: column;
+            background: var(--light);
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-light);
+            background: white;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 14px 14px 14px 45px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 5px;
+            background: white;
+            border: 1px solid transparent;
+        }
+        
+        .user-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .user-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .user-item.active .user-status {
+            background: white;
+        }
+        
+        .user-avatar-sm {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .user-details {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+        
+        .user-interests {
+            font-size: 13px;
+            color: var(--gray);
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .user-item.active .user-interests {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .interest-tag {
+            background: var(--light);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+        
+        .user-item.active .interest-tag {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--online);
+        }
+        
+        .user-status.offline {
+            background: var(--offline);
+        }
+        
+        /* Área do Chat */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+        
+        .chat-header-detail {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #F8FAFC;
+        }
+        
+        .message {
+            max-width: 65%;
+            padding: 16px;
+            border-radius: 16px;
+            position: relative;
+            animation: messageAppear 0.3s ease;
+        }
+        
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.received {
+            background: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .message.sent {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+        }
+        
+        .message-content {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .message-time {
+            font-size: 12px;
+            opacity: 0.7;
+            text-align: right;
+        }
+        
+        .message-input-area {
+            padding: 20px 30px;
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: white;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 16px;
+            resize: none;
+            max-height: 120px;
+            transition: var(--transition);
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .send-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .send-btn:disabled {
+            background: var(--gray-light);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Modal de Interesses */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            font-size: 24px;
+            color: var(--dark);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+        
+        .close-modal:hover {
+            color: var(--dark);
+        }
+        
+        /* Notificações */
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification-toast.show {
+            transform: translateX(0);
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .notification-icon.success {
+            background: #D1FAE5;
+            color: var(--success);
+        }
+        
+        .notification-icon.error {
+            background: #FEE2E2;
+            color: var(--danger);
+        }
+        
+        .notification-icon.warning {
+            background: #FEF3C7;
+            color: var(--warning);
+        }
+        
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            .welcome-screen {
+                flex-direction: column;
+            }
+            
+            .welcome-left {
+                padding: 40px;
+            }
+            
+            .auth-forms {
+                padding: 40px;
+            }
+            
+            .chat-layout {
+                flex-direction: column;
+            }
+            
+            .users-sidebar {
+                width: 100%;
+                height: 300px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .app-container {
+                height: 95vh;
+            }
+            
+            .welcome-left,
+            .auth-forms {
+                padding: 30px;
+            }
+            
+            .welcome-left h2 {
+                font-size: 32px;
+            }
+            
+            .form-container h2 {
+                font-size: 28px;
+            }
+            
+            .interests-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .chat-header,
+            .chat-header-detail,
+            .message-input-area {
+                padding: 15px 20px;
+            }
+            
+            .chat-messages {
+                padding: 20px;
+            }
+        }
+        
+        /* Animações */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Scrollbar Personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--light);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-light);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray);
+        }
+        
+        /* Estados de Carregamento */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--light);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Tela de Boas-Vindas -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="welcome-left">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>ConnectChat</h1>
+                        <p>Bate-papo inteligente</p>
+                    </div>
+                </div>
+                
+                <h2>Conecte-se com pessoas incríveis</h2>
+                <p>Encontre novas amizades baseadas em interesses comuns através de bate-papos privados e seguros.</p>
+                
+                <ul class="features">
+                    <li>
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Bate-papo 100% privado e seguro</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-heart"></i>
+                        <span>Conexões baseadas em interesses comuns</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-bolt"></i>
+                        <span>Login rápido com Google em 1 clique</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-users"></i>
+                        <span>Comunidade ativa e amigável</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Totalmente responsivo para todos os dispositivos</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="auth-forms">
+                <!-- Formulário de Login -->
+                <div class="form-container active" id="loginForm">
+                    <h2>Bem-vindo de volta!</h2>
+                    <p>Entre na sua conta para continuar suas conversas.</p>
+                    
+                    <form id="loginFormElement">
+                        <div class="form-group">
+                            <label for="email">E-mail</label>
+                            <input type="email" id="email" class="form-control" placeholder="seu@email.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Senha</label>
+                            <input type="password" id="password" class="form-control" placeholder="Sua senha" required>
+                            <div class="password-strength">
+                                <div class="strength-bar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input type="checkbox" id="remember" class="form-check-input">
+                                <label for="remember" class="form-check-label">Manter-me conectado</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="loginBtn">
+                                <i class="fas fa-sign-in-alt"></i> Entrar
+                            </button>
+                            <button type="button" class="btn btn-google" id="googleLoginBtn">
+                                <i class="fab fa-google"></i> Google
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="form-footer">
+                        Não tem uma conta? <a id="showRegister">Criar conta gratuita</a>
+                    </div>
+                </div>
+                
+                <!-- Formulário de Cadastro -->
+                <div class="form-container" id="registerForm">
+                    <h2>Criar nova conta</h2>
+                    <p>Junte-se à nossa comunidade em menos de 2 minutos.</p>
+                    
+                    <form id="registerFormElement">
+                        <div class="form-group">
+                            <label for="fullName">Nome completo</label>
+                            <input type="text" id="fullName" class="form-control" placeholder="Seu nome completo" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="registerEmail">E-mail</label>
+                            <input type="email" id="registerEmail" class="form-control" placeholder="seu@email.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="registerPassword">Senha</label>
+                            <input type="password" id="registerPassword" class="form-control" placeholder="Crie uma senha segura" required>
+                            <div class="password-strength">
+                                <div class="strength-bar" id="passwordStrength"></div>
+                            </div>
+                            <small class="form-text">Use pelo menos 8 caracteres com letras e números</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Seus interesses (selecione 3-5)</label>
+                            <div class="interests-container">
+                                <!-- Interesses serão gerados dinamicamente -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bio">Sobre você (opcional)</label>
+                            <textarea id="bio" class="form-control" rows="3" placeholder="Conte um pouco sobre você..."></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="registerBtn">
+                                <i class="fas fa-user-plus"></i> Criar conta
+                            </button>
+                            <button type="button" class="btn btn-google" id="googleRegisterBtn">
+                                <i class="fab fa-google"></i> Google
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="form-footer">
+                        Já tem uma conta? <a id="showLogin">Fazer login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tela Principal do Chat -->
+        <div class="chat-screen" id="chatScreen">
+            <div class="chat-header">
+                <div class="user-profile">
+                    <div class="user-avatar" id="currentUserAvatar">U</div>
+                    <div class="user-info">
+                        <h3 id="currentUserName">Usuário</h3>
+                        <p id="currentUserStatus">Online</p>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <span class="notification-badge" id="notificationBadge">0</span>
+                    <button class="btn btn-secondary" id="profileBtn">
+                        <i class="fas fa-user"></i> Perfil
+                    </button>
+                    <button class="btn btn-secondary" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chat-layout">
+                <!-- Sidebar de Usuários -->
+                <div class="users-sidebar">
+                    <div class="sidebar-header">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="userSearch" placeholder="Buscar pessoas por nome ou interesse...">
+                        </div>
+                    </div>
+                    
+                    <div class="users-list" id="usersList">
+                        <!-- Usuários serão carregados aqui -->
+                        <div class="loading-users">
+                            <p>Carregando usuários...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Área Principal do Chat -->
+                <div class="chat-area">
+                    <div class="chat-header-detail">
+                        <div class="user-avatar-sm" id="selectedUserAvatar">U</div>
+                        <div>
+                            <h4 id="selectedUserName">Selecione uma conversa</h4>
+                            <p id="selectedUserInfo">Clique em um usuário para começar a conversar</p>
+                        </div>
+                        <button class="btn btn-secondary" id="viewSharedBtn" style="margin-left: auto; display: none;">
+                            <i class="fas fa-heart"></i> Interesses em comum
+                        </button>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="welcome-message">
+                            <div class="message received">
+                                <div class="message-content">
+                                    <strong>Bem-vindo ao ConnectChat!</strong>
+                                    <p>Selecione uma pessoa da lista ao lado para iniciar uma conversa.</p>
+                                    <p>Você será conectado com pessoas que compartilham seus interesses.</p>
+                                </div>
+                                <div class="message-time">Agora</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="message-input-area">
+                        <textarea 
+                            class="message-input" 
+                            id="messageInput" 
+                            placeholder="Digite sua mensagem aqui..." 
+                            rows="1"
+                            disabled
+                        ></textarea>
+                        <button class="send-btn" id="sendBtn" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Interesses Compartilhados -->
+    <div class="modal" id="interestsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Interesses em Comum</h3>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div id="interestsContent">
+                <!-- Conteúdo será carregado dinamicamente -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Perfil -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Meu Perfil</h3>
+                <button class="close-modal" id="closeProfileModal">&times;</button>
+            </div>
+            <div id="profileContent">
+                <!-- Conteúdo será carregado dinamicamente -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notificação Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <div class="notification-icon" id="toastIcon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div>
+            <strong id="toastTitle">Notificação</strong>
+            <p id="toastMessage">Mensagem da notificação</p>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // SISTEMA COMPLETO DE BATE-PAPO
+        // =============================================
+        
+        // Configurações
+        const CONFIG = {
+            APP_NAME: 'ConnectChat',
+            MAX_INTERESTS: 5,
+            MIN_PASSWORD_LENGTH: 6,
+            AUTO_REPLY_CHANCE: 0.3,
+            SESSION_TIMEOUT: 30 * 60 * 1000, // 30 minutos
+            DEFAULT_INTERESTS: [
+                { id: 'tech', name: 'Tecnologia', icon: 'fas fa-laptop-code' },
+                { id: 'music', name: 'Música', icon: 'fas fa-music' },
+                { id: 'sports', name: 'Esportes', icon: 'fas fa-futbol' },
+                { id: 'games', name: 'Jogos', icon: 'fas fa-gamepad' },
+                { id: 'movies', name: 'Filmes', icon: 'fas fa-film' },
+                { id: 'books', name: 'Livros', icon: 'fas fa-book' },
+                { id: 'travel', name: 'Viagens', icon: 'fas fa-plane' },
+                { id: 'food', name: 'Comida', icon: 'fas fa-utensils' },
+                { id: 'art', name: 'Arte', icon: 'fas fa-palette' },
+                { id: 'science', name: 'Ciência', icon: 'fas fa-flask' },
+                { id: 'fashion', name: 'Moda', icon: 'fas fa-tshirt' },
+                { id: 'photography', name: 'Fotografia', icon: 'fas fa-camera' }
+            ]
+        };
+        
+        // Estado da aplicação
+        const State = {
+            currentUser: null,
+            users: [],
+            conversations: new Map(),
+            selectedUser: null,
+            notifications: 0,
+            onlineUsers: new Set(),
+            typingUsers: new Map()
+        };
+        
+        // Sistema de Notificações
+        class NotificationSystem {
+            static show(message, type = 'success') {
+                const toast = document.getElementById('notificationToast');
+                const icon = document.getElementById('toastIcon');
+                const title = document.getElementById('toastTitle');
+                const msg = document.getElementById('toastMessage');
+                
+                // Configurar estilo baseado no tipo
+                const styles = {
+                    success: { bg: '#D1FAE5', color: '#10B981', icon: 'fas fa-check' },
+                    error: { bg: '#FEE2E2', color: '#EF4444', icon: 'fas fa-exclamation-circle' },
+                    warning: { bg: '#FEF3C7', color: '#F59E0B', icon: 'fas fa-exclamation-triangle' },
+                    info: { bg: '#DBEAFE', color: '#3B82F6', icon: 'fas fa-info-circle' }
+                };
+                
+                const style = styles[type] || styles.info;
+                
+                icon.style.background = style.bg;
+                icon.style.color = style.color;
+                icon.innerHTML = `<i class="${style.icon}"></i>`;
+                
+                title.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+                msg.textContent = message;
+                
+                toast.classList.add('show');
+                
+                // Auto-remover após 5 segundos
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 5000);
+            }
+            
+            static updateBadge(count) {
+                const badge = document.getElementById('notificationBadge');
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+        
+        // Sistema de Armazenamento
+        class StorageSystem {
+            static KEY_USERS = 'connectchat_users';
+            static KEY_CONVERSATIONS = 'connectchat_conversations';
+            static KEY_CURRENT_USER = 'connectchat_current_user';
+            static KEY_SETTINGS = 'connectchat_settings';
+            
+            static saveUsers(users) {
+                localStorage.setItem(this.KEY_USERS, JSON.stringify(users));
+            }
+            
+            static getUsers() {
+                const data = localStorage.getItem(this.KEY_USERS);
+                return data ? JSON.parse(data) : this.generateInitialUsers();
+            }
+            
+            static saveCurrentUser(user) {
+                sessionStorage.setItem(this.KEY_CURRENT_USER, JSON.stringify(user));
+            }
+            
+            static getCurrentUser() {
+                const data = sessionStorage.getItem(this.KEY_CURRENT_USER);
+                return data ? JSON.parse(data) : null;
+            }
+            
+            static saveConversations(conversations) {
+                const data = {};
+                conversations.forEach((msgs, userId) => {
+                    data[userId] = msgs;
+                });
+                localStorage.setItem(this.KEY_CONVERSATIONS, JSON.stringify(data));
+            }
+            
+            static getConversations() {
+                const data = localStorage.getItem(this.KEY_CONVERSATIONS);
+                const map = new Map();
+                
+                if (data) {
+                    const obj = JSON.parse(data);
+                    Object.keys(obj).forEach(key => {
+                        map.set(key, obj[key]);
+                    });
+                }
+                
+                return map;
+            }
+            
+            static generateInitialUsers() {
+                const colors = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+                const names = ['Ana Silva', 'Carlos Santos', 'Beatriz Lima', 'Fernando Costa', 'Juliana Almeida', 'Ricardo Souza'];
+                const bios = [
+                    'Amo viajar e fotografar paisagens naturais.',
+                    'Desenvolvedor e entusiasta de novas tecnologias.',
+                    'Leitora ávida e cinéfila nas horas vagas.',
+                    'Coach esportivo e amante de esportes radicais.',
+                    'Chef amadora e foodie nas horas vagas.',
+                    'Músico nas horas vagas e apaixonado por jazz.'
+                ];
+                
+                const users = names.map((name, index) => ({
+                    id: `user_${index + 1}`,
+                    name: name,
+                    email: `${name.toLowerCase().replace(' ', '.')}@example.com`,
+                    password: '123456', // Senha padrão para usuários de exemplo
+                    interests: this.getRandomInterests(3, 5),
+                    bio: bios[index],
+                    avatarColor: colors[index % colors.length],
+                    isOnline: Math.random() > 0.3,
+                    lastSeen: new Date().toISOString(),
+                    createdAt: new Date().toISOString()
+                }));
+                
+                // Salvar usuários iniciais
+                this.saveUsers(users);
+                return users;
+            }
+            
+            static getRandomInterests(min, max) {
+                const count = Math.floor(Math.random() * (max - min + 1)) + min;
+                const shuffled = [...CONFIG.DEFAULT_INTERESTS].sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, count).map(i => i.name);
+            }
+            
+            static clearSession() {
+                sessionStorage.removeItem(this.KEY_CURRENT_USER);
+            }
+        }
+        
+        // Sistema de Autenticação
+        class AuthSystem {
+            static async login(email, password) {
+                const users = StorageSystem.getUsers();
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    // Atualizar status
+                    user.isOnline = true;
+                    user.lastSeen = new Date().toISOString();
+                    StorageSystem.saveUsers(users);
+                    
+                    // Salvar sessão
+                    StorageSystem.saveCurrentUser(user);
+                    return user;
+                }
+                
+                return null;
+            }
+            
+            static async register(userData) {
+                const users = StorageSystem.getUsers();
+                
+                // Verificar se email já existe
+                if (users.some(u => u.email === userData.email)) {
+                    throw new Error('Este email já está cadastrado.');
+                }
+                
+                // Criar novo usuário
+                const colors = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+                const newUser = {
+                    id: `user_${Date.now()}`,
+                    name: userData.name,
+                    email: userData.email,
+                    password: userData.password,
+                    interests: userData.interests || [],
+                    bio: userData.bio || '',
+                    avatarColor: colors[Math.floor(Math.random() * colors.length)],
+                    isOnline: true,
+                    lastSeen: new Date().toISOString(),
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Adicionar à lista
+                users.push(newUser);
+                StorageSystem.saveUsers(users);
+                
+                // Salvar sessão
+                StorageSystem.saveCurrentUser(newUser);
+                
+                return newUser;
+            }
+            
+            static async loginWithGoogle() {
+                // Simulação de login com Google
+                const colors = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+                const googleUser = {
+                    id: `google_${Date.now()}`,
+                    name: 'Usuário Google',
+                    email: `usuario${Math.floor(Math.random() * 1000)}@google.com`,
+                    interests: this.getRandomGoogleInterests(),
+                    bio: 'Entre através do Google',
+                    avatarColor: colors[Math.floor(Math.random() * colors.length)],
+                    isOnline: true,
+                    lastSeen: new Date().toISOString(),
+                    createdAt: new Date().toISOString(),
+                    isGoogleUser: true
+                };
+                
+                // Adicionar/salvar
+                const users = StorageSystem.getUsers();
+                users.push(googleUser);
+                StorageSystem.saveUsers(users);
+                StorageSystem.saveCurrentUser(googleUser);
+                
+                return googleUser;
+            }
+            
+            static getRandomGoogleInterests() {
+                const interests = ['Tecnologia', 'Viagens', 'Música', 'Filmes', 'Esportes'];
+                const count = Math.floor(Math.random() * 3) + 2;
+                return interests.slice(0, count);
+            }
+            
+            static logout() {
+                if (State.currentUser) {
+                    const users = StorageSystem.getUsers();
+                    const userIndex = users.findIndex(u => u.id === State.currentUser.id);
+                    
+                    if (userIndex !== -1) {
+                        users[userIndex].isOnline = false;
+                        users[userIndex].lastSeen = new Date().toISOString();
+                        StorageSystem.saveUsers(users);
+                    }
+                }
+                
+                StorageSystem.clearSession();
+                State.currentUser = null;
+                State.selectedUser = null;
+            }
+        }
+        
+        // Sistema de Chat
+        class ChatSystem {
+            static sendMessage(receiverId, text) {
+                if (!State.currentUser || !text.trim()) return null;
+                
+                const message = {
+                    id: `msg_${Date.now()}`,
+                    senderId: State.currentUser.id,
+                    receiverId: receiverId,
+                    text: text.trim(),
+                    timestamp: new Date().toISOString(),
+                    read: false
+                };
+                
+                // Adicionar à conversa
+                const conversationKey = this.getConversationKey(receiverId);
+                if (!State.conversations.has(conversationKey)) {
+                    State.conversations.set(conversationKey, []);
+                }
+                
+                State.conversations.get(conversationKey).push(message);
+                this.saveConversations();
+                
+                // Simular resposta automática
+                if (Math.random() < CONFIG.AUTO_REPLY_CHANCE) {
+                    setTimeout(() => {
+                        this.sendAutoReply(receiverId);
+                    }, 1000 + Math.random() * 4000);
+                }
+                
+                return message;
+            }
+            
+            static sendAutoReply(receiverId) {
+                const responses = [
+                    "Interessante! Gosto muito disso também.",
+                    "Que legal! Podemos conversar mais sobre isso.",
+                    "Concordo com você!",
+                    "Eu também tenho esse interesse!",
+                    "Adoro esse assunto! Vamos trocar mais ideias.",
+                    "Isso é muito interessante, conte-me mais!",
+                    "Temos muito em comum!",
+                    "Que coincidência, eu também curto isso!"
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                this.sendMessage(State.currentUser.id, randomResponse);
+                
+                // Atualizar interface se estiver visualizando esta conversa
+                if (State.selectedUser && State.selectedUser.id === receiverId) {
+                    renderConversation();
+                }
+            }
+            
+            static getConversationKey(userId) {
+                return [State.currentUser.id, userId].sort().join('_');
+            }
+            
+            static getConversationWith(userId) {
+                const key = this.getConversationKey(userId);
+                return State.conversations.get(key) || [];
+            }
+            
+            static markAsRead(userId) {
+                const key = this.getConversationKey(userId);
+                const conversation = State.conversations.get(key);
+                
+                if (conversation) {
+                    conversation.forEach(msg => {
+                        if (msg.senderId === userId && !msg.read) {
+                            msg.read = true;
+                        }
+                    });
+                    this.saveConversations();
+                }
+            }
+            
+            static saveConversations() {
+                StorageSystem.saveConversations(State.conversations);
+            }
+            
+            static loadConversations() {
+                State.conversations = StorageSystem.getConversations();
+            }
+        }
+        
+        // Sistema de Usuários
+        class UserSystem {
+            static getOtherUsers() {
+                const allUsers = StorageSystem.getUsers();
+                return allUsers.filter(user => 
+                    user.id !== State.currentUser?.id
+                );
+            }
+            
+            static findUsersByInterest(interest) {
+                return this.getOtherUsers().filter(user =>
+                    user.interests.some(i => 
+                        i.toLowerCase().includes(interest.toLowerCase())
+                    )
+                );
+            }
+            
+            static findUsersByName(name) {
+                return this.getOtherUsers().filter(user =>
+                    user.name.toLowerCase().includes(name.toLowerCase())
+                );
+            }
+            
+            static getOnlineUsers() {
+                return this.getOtherUsers().filter(user => user.isOnline);
+            }
+            
+            static getSharedInterests(user1, user2) {
+                return user1.interests.filter(interest => 
+                    user2.interests.includes(interest)
+                );
+            }
+            
+            static updateUserStatus(userId, isOnline) {
+                const users = StorageSystem.getUsers();
+                const userIndex = users.findIndex(u => u.id === userId);
+                
+                if (userIndex !== -1) {
+                    users[userIndex].isOnline = isOnline;
+                    users[userIndex].lastSeen = new Date().toISOString();
+                    StorageSystem.saveUsers(users);
+                    
+                    // Atualizar estado
+                    State.users = this.getOtherUsers();
+                    
+                    // Atualizar interface se necessário
+                    if (State.selectedUser && State.selectedUser.id === userId) {
+                        updateSelectedUserStatus();
+                    }
+                    
+                    return true;
+                }
+                
+                return false;
+            }
+        }
+        
+        // =============================================
+        // INTERFACE DO USUÁRIO
+        // =============================================
+        
+        // Renderização
+        function renderInterests() {
+            const container = document.querySelector('.interests-container');
+            container.innerHTML = '';
+            
+            CONFIG.DEFAULT_INTERESTS.forEach(interest => {
+                const id = `interest_${interest.id}`;
+                const label = document.createElement('label');
+                label.className = 'interest-label';
+                label.innerHTML = `
+                    <input type="checkbox" 
+                           class="interest-checkbox" 
+                           id="${id}" 
+                           value="${interest.name}"
+                           data-limit="${CONFIG.MAX_INTERESTS}">
+                    <i class="${interest.icon}"></i>
+                    <span>${interest.name}</span>
+                `;
+                container.appendChild(label);
+            });
+            
+            // Adicionar limitador de interesses
+            document.querySelectorAll('.interest-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const checked = document.querySelectorAll('.interest-checkbox:checked');
+                    if (checked.length > CONFIG.MAX_INTERESTS) {
+                        this.checked = false;
+                        NotificationSystem.show(`Selecione no máximo ${CONFIG.MAX_INTERESTS} interesses`, 'warning');
+                    }
+                });
+            });
+        }
+        
+        function renderUsersList(filter = '') {
+            const container = document.getElementById('usersList');
+            let users = UserSystem.getOtherUsers();
+            
+            // Aplicar filtro
+            if (filter) {
+                users = users.filter(user =>
+                    user.name.toLowerCase().includes(filter.toLowerCase()) ||
+                    user.interests.some(i => i.toLowerCase().includes(filter.toLowerCase()))
+                );
+            }
+            
+            // Ordenar: online primeiro, depois por nome
+            users.sort((a, b) => {
+                if (a.isOnline !== b.isOnline) return b.isOnline ? 1 : -1;
+                return a.name.localeCompare(b.name);
+            });
+            
+            if (users.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users" style="font-size: 48px; color: #9CA3AF; margin-bottom: 20px;"></i>
+                        <p>Nenhum usuário encontrado</p>
+                        ${filter ? '<small>Tente buscar por outro termo</small>' : ''}
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = users.map(user => `
+                <div class="user-item" data-user-id="${user.id}">
+                    <div class="user-avatar-sm" style="background: ${user.avatarColor}">
+                        ${user.name.charAt(0)}
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name">${user.name}</div>
+                        <div class="user-interests">
+                            ${user.interests.slice(0, 2).map(interest => `
+                                <span class="interest-tag">${interest}</span>
+                            `).join('')}
+                            ${user.interests.length > 2 ? `<span class="interest-tag">+${user.interests.length - 2}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="user-status ${user.isOnline ? '' : 'offline'}"></div>
+                </div>
+            `).join('');
+            
+            // Adicionar event listeners
+            document.querySelectorAll('.user-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const userId = item.dataset.userId;
+                    const user = users.find(u => u.id === userId);
+                    selectUser(user);
+                });
+            });
+        }
+        
+        function renderConversation() {
+            if (!State.selectedUser) return;
+            
+            const container = document.getElementById('chatMessages');
+            const conversation = ChatSystem.getConversationWith(State.selectedUser.id);
+            
+            // Marcar mensagens como lidas
+            ChatSystem.markAsRead(State.selectedUser.id);
+            
+            if (conversation.length === 0) {
+                const shared = UserSystem.getSharedInterests(State.currentUser, State.selectedUser);
+                container.innerHTML = `
+                    <div class="welcome-message">
+                        <div class="message received">
+                            <div class="message-content">
+                                <strong>Nova conversa com ${State.selectedUser.name}</strong>
+                                <p>Vocês compartilham interesses em: <strong>${shared.join(', ')}</strong></p>
+                                <p>${State.selectedUser.bio}</p>
+                                <small>Esta é uma ótima oportunidade para se conectar!</small>
+                            </div>
+                            <div class="message-time">Agora</div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = conversation.map(msg => {
+                const isSent = msg.senderId === State.currentUser.id;
+                const time = new Date(msg.timestamp).toLocaleTimeString([], { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                return `
+                    <div class="message ${isSent ? 'sent' : 'received'}">
+                        <div class="message-content">${msg.text}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Scroll para baixo
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function renderProfileModal() {
+            if (!State.currentUser) return;
+            
+            const modal = document.getElementById('profileModal');
+            const content = document.getElementById('profileContent');
+            const user = State.currentUser;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div style="width: 100px; height: 100px; background: ${user.avatarColor}; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; color: white; margin-bottom: 20px;">
+                        ${user.name.charAt(0)}
+                    </div>
+                    <h3 style="margin-bottom: 10px;">${user.name}</h3>
+                    <p style="color: #6B7280;">${user.email}</p>
+                </div>
+                
+                <div style="margin-bottom: 25px;">
+                    <h4 style="margin-bottom: 15px;">Interesses</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        ${user.interests.map(interest => `
+                            <span style="background: #E0E7FF; color: #3730A3; padding: 8px 16px; border-radius: 20px; font-size: 14px;">
+                                ${interest}
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                ${user.bio ? `
+                    <div style="margin-bottom: 25px;">
+                        <h4 style="margin-bottom: 15px;">Sobre mim</h4>
+                        <p style="color: #4B5563; line-height: 1.6;">${user.bio}</p>
+                    </div>
+                ` : ''}
+                
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #E5E7EB;">
+                    <p style="color: #9CA3AF; font-size: 14px;">
+                        <i class="fas fa-calendar-alt"></i> Membro desde ${new Date(user.createdAt).toLocaleDateString('pt-BR')}
+                    </p>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+        
+        function renderInterestsModal() {
+            if (!State.selectedUser) return;
+            
+            const modal = document.getElementById('interestsModal');
+            const content = document.getElementById('interestsContent');
+            const shared = UserSystem.getSharedInterests(State.currentUser, State.selectedUser);
+            
+            if (shared.length === 0) {
+                content.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <div style="width: 80px; height: 80px; background: #FEF3C7; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                            <i class="fas fa-heart-broken" style="font-size: 32px; color: #D97706;"></i>
+                        </div>
+                        <h4 style="margin-bottom: 10px;">Nenhum interesse em comum</h4>
+                        <p style="color: #6B7280;">Você e ${State.selectedUser.name} ainda não compartilham interesses.</p>
+                        <p style="color: #6B7280; font-size: 14px; margin-top: 10px;">Mas isso pode ser uma oportunidade para descobrir coisas novas!</p>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <div style="width: 80px; height: 80px; background: #D1FAE5; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                            <i class="fas fa-heart" style="font-size: 32px; color: #10B981;"></i>
+                        </div>
+                        <h4 style="margin-bottom: 10px;">${shared.length} Interesse(s) em Comum</h4>
+                        <p style="color: #6B7280;">Você e ${State.selectedUser.name} compartilham os seguintes interesses:</p>
+                    </div>
+                    
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+                        ${shared.map(interest => `
+                            <span style="background: #6366F1; color: white; padding: 12px 24px; border-radius: 10px; font-size: 15px; font-weight: 500;">
+                                ${interest}
+                            </span>
+                        `).join('')}
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding: 20px; background: #F3F4F6; border-radius: 10px;">
+                        <p style="color: #4B5563; font-size: 14px; margin-bottom: 10px;">
+                            <i class="fas fa-lightbulb"></i> <strong>Dica:</strong> Use esses interesses em comum como ponto de partida para sua conversa!
+                        </p>
+                    </div>
+                `;
+            }
+            
+            modal.classList.add('active');
+        }
+        
+        // Funções de Interface
+        function selectUser(user) {
+            State.selectedUser = user;
+            
+            // Atualizar seleção visual
+            document.querySelectorAll('.user-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.userId === user.id) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Atualizar cabeçalho
+            document.getElementById('selectedUserName').textContent = user.name;
+            document.getElementById('selectedUserAvatar').textContent = user.name.charAt(0);
+            document.getElementById('selectedUserAvatar').style.background = user.avatarColor;
+            document.getElementById('selectedUserInfo').textContent = user.bio || 'Sem descrição';
+            
+            // Mostrar botão de interesses compartilhados
+            document.getElementById('viewSharedBtn').style.display = 'block';
+            
+            // Ativar área de mensagem
+            document.getElementById('messageInput').disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            document.getElementById('messageInput').focus();
+            
+            // Carregar conversa
+            renderConversation();
+        }
+        
+        function updateSelectedUserStatus() {
+            if (!State.selectedUser) return;
+            
+            const user = UserSystem.getOtherUsers().find(u => u.id === State.selectedUser.id);
+            if (user) {
+                State.selectedUser = user;
+                
+                // Atualizar status visual se estiver selecionado
+                const userItem = document.querySelector(`.user-item[data-user-id="${user.id}"] .user-status`);
+                if (userItem) {
+                    userItem.classList.toggle('offline', !user.isOnline);
+                }
+            }
+        }
+        
+        function switchToLogin() {
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('registerForm').classList.remove('active');
+        }
+        
+        function switchToRegister() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.add('active');
+        }
+        
+        function showChatScreen() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('chatScreen').style.display = 'flex';
+            
+            // Atualizar interface
+            document.getElementById('currentUserName').textContent = State.currentUser.name;
+            document.getElementById('currentUserAvatar').textContent = State.currentUser.name.charAt(0);
+            document.getElementById('currentUserAvatar').style.background = State.currentUser.avatarColor;
+            
+            // Carregar dados
+            State.users = UserSystem.getOtherUsers();
+            ChatSystem.loadConversations();
+            renderUsersList();
+        }
+        
+        function showWelcomeScreen() {
+            document.getElementById('welcomeScreen').style.display = 'flex';
+            document.getElementById('chatScreen').style.display = 'none';
+            
+            // Limpar formulários
+            document.getElementById('loginFormElement').reset();
+            document.getElementById('registerFormElement').reset();
+            
+            // Resetar estado
+            State.currentUser = null;
+            State.selectedUser = null;
+            State.conversations.clear();
+        }
+        
+        // =============================================
+        // EVENT LISTENERS
+        // =============================================
+        
+        // Navegação entre formulários
+        document.getElementById('showRegister').addEventListener('click', switchToRegister);
+        document.getElementById('showLogin').addEventListener('click', switchToLogin);
+        
+        // Login
+        document.getElementById('loginFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Validar
+            if (!email || !password) {
+                NotificationSystem.show('Preencha todos os campos', 'error');
+                return;
+            }
+            
+            try {
+                loginBtn.innerHTML = '<div class="loading"></div>';
+                loginBtn.disabled = true;
+                
+                const user = await AuthSystem.login(email, password);
+                
+                if (user) {
+                    State.currentUser = user;
+                    showChatScreen();
+                    NotificationSystem.show(`Bem-vindo de volta, ${user.name}!`, 'success');
+                    
+                    // Simular usuários entrando/saindo
+                    simulateUserActivity();
+                } else {
+                    NotificationSystem.show('E-mail ou senha incorretos', 'error');
+                }
+            } catch (error) {
+                NotificationSystem.show('Erro ao fazer login', 'error');
+            } finally {
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Entrar';
+                loginBtn.disabled = false;
+            }
+        });
+        
+        // Cadastro
+        document.getElementById('registerFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const bio = document.getElementById('bio').value;
+            const registerBtn = document.getElementById('registerBtn');
+            
+            // Validar
+            if (!name || !email || !password) {
+                NotificationSystem.show('Preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+            
+            if (password.length < CONFIG.MIN_PASSWORD_LENGTH) {
+                NotificationSystem.show(`A senha deve ter pelo menos ${CONFIG.MIN_PASSWORD_LENGTH} caracteres`, 'error');
+                return;
+            }
+            
+            // Coletar interesses
+            const interests = [];
+            document.querySelectorAll('.interest-checkbox:checked').forEach(cb => {
+                interests.push(cb.value);
+            });
+            
+            if (interests.length < 1) {
+                NotificationSystem.show('Selecione pelo menos 1 interesse', 'error');
+                return;
+            }
+            
+            try {
+                registerBtn.innerHTML = '<div class="loading"></div>';
+                registerBtn.disabled = true;
+                
+                const user = await AuthSystem.register({
+                    name,
+                    email,
+                    password,
+                    interests,
+                    bio
+                });
+                
+                State.currentUser = user;
+                showChatScreen();
+                NotificationSystem.show(`Conta criada com sucesso, ${user.name}!`, 'success');
+                
+                // Simular usuários entrando/saindo
+                simulateUserActivity();
+            } catch (error) {
+                NotificationSystem.show(error.message || 'Erro ao criar conta', 'error');
+            } finally {
+                registerBtn.innerHTML = '<i class="fas fa-user-plus"></i> Criar conta';
+                registerBtn.disabled = false;
+            }
+        });
+        
+        // Login com Google
+        document.getElementById('googleLoginBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('googleLoginBtn');
+            
+            try {
+                btn.innerHTML = '<div class="loading"></div>';
+                btn.disabled = true;
+                
+                const user = await AuthSystem.loginWithGoogle();
+                State.currentUser = user;
+                showChatScreen();
+                NotificationSystem.show(`Bem-vindo, ${user.name}!`, 'success');
+                
+                simulateUserActivity();
+            } catch (error) {
+                NotificationSystem.show('Erro ao fazer login com Google', 'error');
+            } finally {
+                btn.innerHTML = '<i class="fab fa-google"></i> Google';
+                btn.disabled = false;
+            }
+        });
+        
+        document.getElementById('googleRegisterBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('googleRegisterBtn');
+            
+            try {
+                btn.innerHTML = '<div class="loading"></div>';
+                btn.disabled = true;
+                
+                const user = await AuthSystem.loginWithGoogle();
+                State.currentUser = user;
+                showChatScreen();
+                NotificationSystem.show(`Conta criada com sucesso, ${user.name}!`, 'success');
+                
+                simulateUserActivity();
+            } catch (error) {
+                NotificationSystem.show('Erro ao criar conta com Google', 'error');
+            } finally {
+                btn.innerHTML = '<i class="fab fa-google"></i> Google';
+                btn.disabled = false;
+            }
+        });
+        
+        // Busca de usuários
+        document.getElementById('userSearch').addEventListener('input', (e) => {
+            renderUsersList(e.target.value);
+        });
+        
+        // Envio de mensagem
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        // Auto-expandir textarea
+        document.getElementById('messageInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !State.selectedUser) return;
+            
+            // Enviar mensagem
+            const message = ChatSystem.sendMessage(State.selectedUser.id, text);
+            if (message) {
+                renderConversation();
+                input.value = '';
+                input.style.height = 'auto';
+                input.focus();
+            }
+        }
+        
+        // Modais
+        document.getElementById('viewSharedBtn').addEventListener('click', renderInterestsModal);
+        document.getElementById('profileBtn').addEventListener('click', renderProfileModal);
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Tem certeza que deseja sair?')) {
+                AuthSystem.logout();
+                showWelcomeScreen();
+                NotificationSystem.show('Você saiu da sua conta', 'info');
+            }
+        });
+        
+        // Fechar modais
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('interestsModal').classList.remove('active');
+        });
+        
+        document.getElementById('closeProfileModal').addEventListener('click', () => {
+            document.getElementById('profileModal').classList.remove('active');
+        });
+        
+        // Fechar modais clicando fora
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+        
+        // Verificar força da senha
+        document.getElementById('registerPassword').addEventListener('input', function() {
+            const strengthBar = document.getElementById('passwordStrength');
+            const password = this.value;
+            let strength = 0;
+            
+            if (password.length >= 8) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password)) strength += 25;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+            
+            strengthBar.style.width = `${strength}%`;
+            
+            if (strength < 50) {
+                strengthBar.style.background = '#EF4444';
+            } else if (strength < 75) {
+                strengthBar.style.background = '#F59E0B';
+            } else {
+                strengthBar.style.background = '#10B981';
+            }
+        });
+        
+        // =============================================
+        // FUNÇÕES DE SIMULAÇÃO
+        // =============================================
+        
+        function simulateUserActivity() {
+            // Simular alteração de status de usuários
+            setInterval(() => {
+                const users = UserSystem.getOtherUsers();
+                if (users.length > 0) {
+                    const randomUser = users[Math.floor(Math.random() * users.length)];
+                    const isOnline = Math.random() > 0.3;
+                    
+                    if (randomUser.isOnline !== isOnline) {
+                        UserSystem.updateUserStatus(randomUser.id, isOnline);
+                        renderUsersList(document.getElementById('userSearch').value);
+                        
+                        // Notificar se o usuário selecionado ficou online
+                        if (State.selectedUser && State.selectedUser.id === randomUser.id && isOnline) {
+                            NotificationSystem.show(`${randomUser.name} está online agora`, 'info');
+                        }
+                    }
+                }
+            }, 15000); // A cada 15 segundos
+            
+            // Simular notificações de novas mensagens (de outros usuários)
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    const users = UserSystem.getOtherUsers().filter(u => u.isOnline);
+                    if (users.length > 0) {
+                        const randomUser = users[Math.floor(Math.random() * users.length)];
+                        if (randomUser.id !== State.selectedUser?.id) {
+                            State.notifications++;
+                            NotificationSystem.updateBadge(State.notifications);
+                        }
+                    }
+                }
+            }, 30000); // A cada 30 segundos
+        }
+        
+        // =============================================
+        // INICIALIZAÇÃO
+        // =============================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Renderizar interesses
+            renderInterests();
+            
+            // Verificar se já está logado
+            const savedUser = StorageSystem.getCurrentUser();
+            if (savedUser) {
+                State.currentUser = savedUser;
+                showChatScreen();
+                simulateUserActivity();
+            }
+            
+            // Adicionar título dinâmico
+            document.title = CONFIG.APP_NAME;
+            
+            // Inicializar com um usuário de exemplo se não houver nenhum
+            if (StorageSystem.getUsers().length === 0) {
+                StorageSystem.generateInitialUsers();
+            }
+            
+            // Configurar timeout de sessão
+            setInterval(() => {
+                if (State.currentUser) {
+                    const lastActivity = sessionStorage.getItem('lastActivity');
+                    if (lastActivity && Date.now() - parseInt(lastActivity) > CONFIG.SESSION_TIMEOUT) {
+                        AuthSystem.logout();
+                        showWelcomeScreen();
+                        NotificationSystem.show('Sessão expirada por inatividade', 'warning');
+                    }
+                }
+            }, 60000); // Verificar a cada minuto
+            
+            // Atualizar timestamp de atividade
+            ['click', 'keypress', 'scroll'].forEach(event => {
+                document.addEventListener(event, () => {
+                    if (State.currentUser) {
+                        sessionStorage.setItem('lastActivity', Date.now().toString());
+                    }
+                });
+            });
+        });
+        
+        // Botão de limpar notificações
+        document.getElementById('notificationBadge').addEventListener('click', () => {
+            State.notifications = 0;
+            NotificationSystem.updateBadge(0);
+            NotificationSystem.show('Notificações limpas', 'info');
+        });
+    </script>
+</body>
+</html>
